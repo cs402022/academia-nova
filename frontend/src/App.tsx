@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "./api";
 import Catalogo from "./Catalogo";
 import MisInscripciones from "./MisInscripciones";
-
+import Panel from "./Panel";
 type Usuario = { id: number; nombre: string; rol: "estudiante" | "coordinador" };
 
 export default function App() {
@@ -62,6 +62,10 @@ export default function App() {
     <button onClick={() => setVista("mias")}>Mis inscripciones</button>
     {vista === "cursos" ? <Catalogo /> : <MisInscripciones />}
   </>
-)}    </main>
+)}  
+
+{usuario.rol === "coordinador" && <Panel />}
+
+ </main>
   );
-}
+} 
