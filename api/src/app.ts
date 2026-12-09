@@ -1,3 +1,4 @@
+import cors from "cors";
 import express from "express";
 import { pool } from "./db";
 import { authRouter } from "./routes/auth";
@@ -7,6 +8,7 @@ import { manejarErrores } from "./middlewares/errores";
 
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 app.get("/health", async (_req, res) => {
