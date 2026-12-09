@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: academia-nova-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-academia_nova}
+      POSTGRES_USER: ${POSTGRES_USER:-nova}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nova_dev_2026}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------
+  # Agrega aquí tus servicios. Ejemplo de referencia (ajústalo):
+  #
+  # api:
+  #   build: ./api
+  #   env_file: ./api/.env
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     db:
+  #       condition: service_healthy
+  #
+  # frontend:
+  #   build: ./frontend
+  #   env_file: ./frontend/.env
+  #   ports:
+  #     - "5173:5173"
+  #   depends_on:
+  #     - api
+  # ---------------------------------------------------------------
+
+volumes:
+  db_data:
