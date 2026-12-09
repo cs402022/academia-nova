@@ -1,0 +1,83 @@
+@url = http://localhost:3000
+
+### Login estudiante
+# @name est
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{"email":"ana.torres@nova.edu","password":"Nova2026!"}
+
+### Login coordinador
+# @name coord
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{"email":"coordinador@nova.edu","password":"Nova2026!"}
+
+### Error 401: clave incorrecta
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{"email":"ana.torres@nova.edu","password":"mala"}
+
+### Listar cursos
+GET {{url}}/cursos?buscar=a&modalidad=virtual&page=1&limit=5
+
+### Detalle
+GET {{url}}/cursos/1
+
+### Error 404
+GET {{url}}/cursos/999
+
+### Crear curso
+POST {{url}}/cursos
+Authorization: Bearer {{coord.response.body.token}}
+Content-Type: application/json
+
+{"nombre":"Kotlin básico","modalidad":"virtual","fechaInicio":"2027-03-01","cupoTotal":10,"precio":40}
+
+### Error 400: datos inválidos
+POST {{url}}/cursos
+Authorization: Bearer {{coord.response.body.token}}
+Content-Type: application/json
+
+{"nombre":""}
+
+### Error 403: un estudiante no crea cursos
+POST {{url}}/cursos
+Authorization: Bearer {{est.response.body.token}}
+Content-Type: application/json
+
+{}
+
+### Inscribirse (repetir da 409)
+POST {{url}}/inscripciones
+Authorization: Bearer {{est.response.body.token}}
+Content-Type: application/json
+
+{"cursoId":5}
+
+### Error 409: sin cupo
+POST {{url}}/inscripciones
+Authorization: Bearer {{est.response.body.token}}
+Content-Type: application/json
+
+{"cursoId":3}
+
+### Mis inscripciones
+GET {{url}}/inscripciones/mias
+Authorization: Bearer {{est.response.body.token}}
+
+### Error 401: sin token
+GET {{url}}/inscripciones/mias
+
+### Inscritos de un curso
+GET {{url}}/cursos/1/inscripciones?estado=pendiente_pago
+Authorization: Bearer {{coord.response.body.token}}
+
+### Confirmar (repetir da 409)
+PATCH {{url}}/inscripciones/2/estado
+Authorization: Bearer {{coord.response.body.token}}
+Content-Type: application/json
+
+{"estado":"confirmada"}
