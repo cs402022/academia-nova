@@ -1,6 +1,8 @@
 import express from "express";
 import { pool } from "./db";
 import { authRouter } from "./routes/auth";
+import { cursosRouter } from "./routes/cursos";
+
 import { manejarErrores } from "./middlewares/errores";
 
 
@@ -13,6 +15,8 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/auth", authRouter);
+app.use("/cursos", cursosRouter);
+
 app.use(manejarErrores);
 
 
