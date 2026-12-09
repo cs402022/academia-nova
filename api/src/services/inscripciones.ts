@@ -23,3 +23,10 @@ export async function inscribir(cursoId: number, estudianteId: number) {
     db.release();
   }
 }
+
+export async function cambiarEstado(id: number, estado: "confirmada" | "anulada") {
+  const actualizada = await repo.cambiarEstado(id, estado);
+  if (actualizada) return actualizada;
+  if (!(await repo.existe(id))) throw new AppError(404, "NO_ENCONTRADO", "Inscripción no existe");
+  throw new AppError(409, "TRANSICION_INVALIDA", "Cambio de estado no permitido");
+}

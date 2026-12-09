@@ -28,3 +28,25 @@ export async function listarPorEstudiante(estudianteId: number) {
      WHERE i.estudiante_id = $1 ORDER BY i.id`, [estudianteId]);
   return r.rows;
 }
+
+export async function listarPorCurso(cursoId: number, estado: string | null) {
+  const r = await pool.query(
+    `SELECT i.id, u.nombre AS estudiante, u.email, i.estado
+     FROM inscripciones i JOIN usuarios u ON u.id = i.estudiante_id
+     WHERE i.curso_id = $1 AND ($2::text IS NULL OR i.estado = $2) ORDER BY i.id`, [cursoId, estado]);
+  return r.rows;
+}
+
+//  actualiza si la transición es válida (RN-03)
+export async function cambiarEstado(id: number, estado: "confirmada" | "anulada") {
+  const desde = estado === "confirmada" ? ["pendiente_pago"] : ["pendiente_pago", "confirmada"];
+  const r = await pool.query(
+    `UPDATE inscripciones SET estado = $2, actualizada_en = now()
+     WHERE id = $1 AND estado = ANY($3) RETURNING id, estado`, [id, estado, desde]);
+  return r.rows[0];
+}
+
+export async function existe(id: number) {
+  const r = await pool.query("SELECT 1 FROM inscripciones WHERE id = $1", [id]);
+  return r.rows.length > 0;
+}

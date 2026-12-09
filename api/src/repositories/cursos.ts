@@ -19,3 +19,11 @@ export async function buscarPorId(id: number) {
   const r = await pool.query(`${SELECT} WHERE c.id = $1`, [id]);
   return r.rows[0];
 }
+
+export async function crear(c: { nombre: string; descripcion: string; modalidad: string; fechaInicio: string; cupoTotal: number; precio: number }) {
+  const r = await pool.query(
+    `INSERT INTO cursos (nombre, descripcion, modalidad, fecha_inicio, cupo_total, precio)
+     VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+    [c.nombre, c.descripcion, c.modalidad, c.fechaInicio, c.cupoTotal, c.precio]);
+  return buscarPorId(r.rows[0].id);
+}
