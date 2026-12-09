@@ -17,26 +17,22 @@ services:
       timeout: 3s
       retries: 10
 
-  # ---------------------------------------------------------------
-  # Agrega aquí tus servicios. Ejemplo de referencia (ajústalo):
-  #
-  # api:
-  #   build: ./api
-  #   env_file: ./api/.env
-  #   ports:
-  #     - "3000:3000"
-  #   depends_on:
-  #     db:
-  #       condition: service_healthy
-  #
-  # frontend:
-  #   build: ./frontend
-  #   env_file: ./frontend/.env
-  #   ports:
-  #     - "5173:5173"
-  #   depends_on:
-  #     - api
-  # ---------------------------------------------------------------
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nova}:${POSTGRES_PASSWORD:-nova_dev_2026}@db:5432/${POSTGRES_DB:-academia_nova}
+      JWT_SECRET: ${JWT_SECRET:-solo_para_desarrollo}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
 volumes:
   db_data:
